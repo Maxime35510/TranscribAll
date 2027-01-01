@@ -56,6 +56,9 @@ OpenAI or NVIDIA.
 | Microsoft Visual C++ runtime (x64) | speech recognition libraries; many PCs already have it | [Microsoft download](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) |
 | NVIDIA GPU (optional) | faster audio transcription | current driver |
 
+**rc.2 setup does not check for the Visual C++ runtime.** Without it, setup reports success but audio
+transcription cannot start. Install it first if you are not sure you have it.
+
 No paid API, Docker, Redis or external database. Setup needs an internet connection.
 
 ## Install, start, update
