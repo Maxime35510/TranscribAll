@@ -1,162 +1,121 @@
-"use strict";
+import {cacheName} from "./model.js";
+import {checkLinks} from "./links.js";
+
 const $ = id => document.getElementById(id);
-$("theme").onclick = () => {
-  const light = document.documentElement.classList.toggle("light");
-  $("theme").setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+const mobile = matchMedia("(max-width:1000px)");
+const expanded = el => el.getAttribute("aria-expanded") === "true";
+function closeResources() {
+  $("links").hidden = true;
+  $("more").setAttribute("aria-expanded","false");
+}
+function closeMenu() {
+  closeResources();
+  $("menu").setAttribute("aria-expanded","false");
+}
+$("menu").onclick = () => {
+  if (expanded($("menu"))) closeMenu();
+  else {
+    $("menu").setAttribute("aria-expanded","true");
+    $("nav").querySelector("a").focus();
+  }
 };
-for (let i = 0; i < 320; i++) {
-  const x = i * 5, t = Math.min(i, 320 - i);
-  const h = 6 + (1 + Math.sin(t * .39)) * (1 + Math.cos(t * .105 - 2)) * (24 + 16 * Math.cos(i * 4));
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", "M" + x + " " + (180 - h) + "v" + (2 * h));
-  $("signal").append(path);
+$("more").onclick = () => {
+  if (expanded($("more"))) return closeResources();
+  $("links").hidden = false;
+  $("more").setAttribute("aria-expanded","true");
+};
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (expanded($("more"))) { closeResources(); $("more").focus(); }
+  else if (expanded($("menu"))) { closeMenu(); $("menu").focus(); }
+});
+function outside(e) {
+  if (!e.target.closest(".resources")) closeResources();
+  if (!e.target.closest("#nav,#menu")) closeMenu();
 }
-
-const stories = [
-  ["Reading the night sky", "Let your eyes adjust before you open the chart. A faint group of stars will appear above the roof. Draw the triangle first, then fill in the dimmer points."],
-  ["Mapping moonlight", "On Tuesday we drew the line between light and shadow. Two nights later it had moved past the crater. Compare the new sketch with the first one and mark the change."],
-  ["Photographing star trails", "I set the tripod beside the old gate and framed the branches along the lower edge. Each exposure caught a short streak. Together they traced a curve around the pole."],
-  ["A field notebook", "Give each observation its own page. Note the time, the direction you faced and the cloud cover. Leave a margin for questions you want to answer tomorrow."]
-];
-const hosts = ["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"];
-function videoId(raw) {
-  if (/[\s\\\x00-\x1f]/.test(raw)) return;
-  try {
-    const url = new URL(raw.includes("://") ? raw : "https://" + raw);
-    if (!["https:", "http:"].includes(url.protocol) || url.port || url.username || url.password) return;
-    const path = url.pathname.split("/").filter(Boolean);
-    let id;
-    if (["youtu.be", "www.youtu.be"].includes(url.hostname) && path.length === 1) id = path[0];
-    if (hosts.includes(url.hostname) && path.join("/") === "watch") id = url.searchParams.get("v");
-    if ([...hosts, "youtube-nocookie.com", "www.youtube-nocookie.com"].includes(url.hostname)
-        && path.length === 2 && ["shorts", "embed", "live", "v"].includes(path[0])) id = path[1];
-    if (id && /^[\w-]{11}$/.test(id)) return id;
-  } catch { /* Report by line number without echoing input. */ }
-}
-
-let ids = [], rows = [], profile, revision = 0;
-function validate() {
-  revision++;
-  const seen = new Set(), invalid = [];
-  let duplicates = 0;
-  $("urls").value.split(/\r?\n/).forEach((line, index) => {
-    line = line.trim();
-    if (!line || line.startsWith("#")) return;
-    const id = videoId(line);
-    if (!id) invalid.push(index + 1);
-    else if (seen.has(id)) duplicates++;
-    else seen.add(id);
-  });
-  ids = [...seen];
-  $("check").textContent = ids.length + " unique · " + duplicates + " duplicates · " + invalid.length + " invalid"
-    + (invalid.length ? "\nSkipped lines " + invalid.slice(0, 12).join(", ") + (invalid.length > 12 ? "…" : "") : "")
-    + (ids.length > 40 ? "\nLimit the demo to 40 videos." : "");
-  $("start").disabled = !ids.length || ids.length > 40;
-  $("items").replaceChildren();
-  rows = [];
-  $("zip").disabled = $("retry").disabled = true;
-  $("overall").value = 0;
-  $("percent").textContent = "0%";
-  $("summary").textContent = $("start").disabled ? "Add 1–40 valid links." : "Ready to simulate with fictional text.";
-}
-$("urls").oninput = validate;
-async function load(file) {
-  if (!file) return;
-  const ticket = ++revision;
-  try {
-    if (!/\.txt$/i.test(file.name) || file.size > 100000) throw Error();
-    const text = await file.text();
-    if (ticket !== revision) return;
-    $("urls").value = text;
-    validate();
-  } catch {
-    if (ticket === revision) {
-      $("urls").value = "";
-      validate();
-      $("check").textContent = "Choose a readable UTF-8 TXT file up to 100 KB.";
+document.addEventListener("focusin",outside);
+document.addEventListener("click",e=>{
+  outside(e);
+  const link=e.target.closest("a");
+  if (!link) return;
+  closeMenu();
+  if (link.hash && link.origin===location.origin && link.pathname===location.pathname) {
+    const section=$(link.hash.slice(1));
+    if (section) {
+      section.tabIndex=-1;
+      section.focus({preventScroll:true});
     }
   }
-}
-$("sample").onclick = () => load(new File([stories.map((_,i) => "https://youtu.be/sample0000" + i).join("\n")], "sample.txt"));
-$("file").onchange = e => { load(e.target.files[0]); e.target.value = ""; };
-$("close").onclick = () => $("preview").close();
-function createRow(id, index) {
-  const [title, text] = stories[index % stories.length];
-  const box = document.createElement("div");
-  box.className = "entry";
-  const head = document.createElement("div");
-  head.className = "row";
-  const name = document.createElement("strong");
-  name.textContent = (index + 1) + ". " + title;
-  const status = document.createElement("span");
-  head.append(name, status);
-  const bar = document.createElement("progress");
-  bar.max = 100;
-  bar.setAttribute("aria-label", "Progress for video " + (index + 1));
-  const foot = document.createElement("div");
-  foot.className = "row";
-  const button = document.createElement("button");
-  button.textContent = "Preview";
-  button.setAttribute("aria-label", "Preview " + name.textContent);
-  const row = { index, title, text, status, bar, button, progress: 0, outcome: "" };
-  button.onclick = () => {
-    $("title").textContent = title;
-    $("transcript").textContent = row.outcome + " · " + text;
-    $("preview").showModal();
-  };
-  foot.append(id, button);
-  box.append(head, bar, foot);
-  $("items").append(box);
-  return row;
-}
-function run(retry) {
-  if (!retry) {
-    $("items").replaceChildren();
-    rows = ids.map(createRow);
-    profile = document.querySelector("input[name=profile]:checked").value;
+});
+mobile.addEventListener("change",closeMenu);
+const sections=[...document.querySelectorAll("main > section")];
+const anchors=[...document.querySelectorAll("nav a[href^='#']")];
+function markSection() {
+  const section=sections.filter(s=>s.getBoundingClientRect().top<135).at(-1)||sections[0];
+  for (const a of anchors) {
+    if (a.hash==="#"+section.id) a.setAttribute("aria-current","location");
+    else a.removeAttribute("aria-current");
   }
-  const pending = rows.filter(r => !retry || r.outcome === "Failed");
-  for (const row of pending) {
-    row.progress = 0;
-    row.outcome = "";
-    row.button.disabled = true;
-    row.status.className = "";
-  }
-  const controls = document.querySelectorAll(".controls button, .controls input, textarea");
-  controls.forEach(c => c.disabled = true);
-  $("retry").disabled = $("zip").disabled = true;
-  $("summary").textContent = "Simulating · " + profile;
-  const start = performance.now();
-  const duration = {Fast: 1600, Balanced: 2800, "High accuracy": 4200}[profile];
-  function tick() {
-    const elapsed = performance.now() - start;
-    pending.forEach((row,i) => {
-      const n = row.index;
-      row.progress = Math.max(0, Math.min(100, Math.floor((elapsed - i * 135) * 100 / (duration + n % 4 * 320))));
-      row.bar.value = row.progress;
-      if (row.progress === 100) {
-        row.outcome = !retry && n % 4 === 2 ? "Failed" : n % 4 === 1 ? "Needs review" : "Completed";
-        row.button.disabled = row.outcome === "Failed";
-        row.status.className = row.button.disabled ? "failed" : "";
-      }
-      row.status.textContent = row.outcome || (row.progress ? row.progress + "%" : "Queued");
-    });
-    const percent = Math.floor(rows.reduce((a, r) => a + r.progress, 0) / rows.length);
-    $("overall").value = percent;
-    $("percent").textContent = percent + "%";
-    if (percent < 100) return setTimeout(tick, 75);
-    const count = state => rows.filter(r => r.outcome === state).length;
-    $("summary").textContent = count("Completed") + " completed · " + count("Needs review") + " need review · " + count("Failed") + " failed";
-    controls.forEach(c => c.disabled = false);
-    $("retry").disabled = !count("Failed");
-    $("zip").disabled = false;
-  }
-  tick();
+  $("more").classList.toggle("active",!!$("links").querySelector("[aria-current]"));
 }
-$("start").onclick = () => run(false);
-$("retry").onclick = () => run(true);
+addEventListener("scroll",markSection,{passive:true});
+markSection();
+function setTheme(light){
+  document.documentElement.classList.toggle("light",light);
+  $("theme").setAttribute("aria-label",light?"Switch to dark theme":"Switch to light theme");
+}
+setTheme(matchMedia("(prefers-color-scheme:light)").matches);
+$("theme").onclick=()=>setTheme(!document.documentElement.classList.contains("light"));
+let wave="";
+for(let i=0;i<320;i++){
+  const h=4+(1+Math.sin(i*.27))*(1+Math.cos(i*.094))*(17+9*Math.cos(i*4));
+  wave+="M"+(i*5)+" "+(110-h)+"v"+(h*2);
+}
+$("signal").setAttribute("d",wave);
 
-// Small, uncompressed UTF-8 ZIP. Only fixed sample titles and generated indices become paths.
+function download(blob, name) {
+  const url=URL.createObjectURL(blob);
+  Object.assign(document.createElement("a"),{href:url,download:name}).click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+let ids=[], revision=0;
+function validate(){
+  revision++;
+  const {ids:found,duplicates,invalid}=checkLinks($("urls").value), lines=[...new Set(invalid)];
+  ids=found;
+  $("check").textContent=ids.length+" unique · "+duplicates+" duplicates · "+invalid.length+" invalid"+
+    (lines.length?"\nSkipped lines "+lines.slice(0,10).join(", ")+(lines.length>10?"…":""):"");
+  $("saveLinks").disabled=!ids.length;
+}
+$("urls").oninput=validate;
+$("file").onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const ticket=++revision;
+  e.target.value="";
+  try{
+    if(!/\.txt$/i.test(file.name)||file.size>100000)throw Error();
+    const text=await file.text();
+    if(ticket!==revision)return;
+    $("urls").value=text;
+    validate();
+  }catch{
+    if(ticket!==revision)return;
+    $("urls").value="";
+    validate();
+    $("check").textContent="Choose a readable UTF-8 TXT file up to 100 KB.";
+  }
+};
+$("saveLinks").onclick=()=>{
+  const profile=$("quality").value;
+  const lines=["# TranscribAll quality: "+profile,...ids.map(id=>"https://www.youtube.com/watch?v="+id)];
+  download(new Blob([lines.join("\r\n")],{type:"text/plain"}),"TranscribAll-"+profile+".txt");
+  $("handoff").textContent="In the Windows app open New batch, import this TXT, choose "+
+    $("quality").selectedOptions[0].text+" and start. Audio always needs separate permission.";
+};
+
+// Small, uncompressed UTF-8 ZIP. Only generated indices become paths.
 function archive(files) {
   const encode = text => new TextEncoder().encode(text);
   const u16 = n => [n & 255, n >>> 8 & 255];
@@ -176,13 +135,195 @@ function archive(files) {
   const end = [80,75,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(directory.length),...u32(data.length),0,0];
   return new Blob([new Uint8Array([...data,...directory,...end])], {type:"application/zip"});
 }
-$("zip").onclick = () => {
-  const files = rows.filter(r => r.outcome !== "Failed").map(r => [
-    String(r.index + 1).padStart(2,"0") + " - " + r.title + ".txt",
-    ["SIMULATED · Original sample text", r.title, profile, r.outcome, "", r.text].join("\r\n")
-  ]);
-  const url = URL.createObjectURL(archive(files));
-  const link = Object.assign(document.createElement("a"), {href:url, download:"TranscribAll-demo.zip"});
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
+
+
+let active=null, outputs=[];
+function switchMode(media){
+  $("filePanel").hidden=!media;
+  $("linkPanel").hidden=media;
+  $("linkMode").setAttribute("aria-pressed",String(!media));
+  $("fileMode").setAttribute("aria-pressed",String(media));
+}
+$("linkMode").onclick=()=>switchMode(false);
+$("fileMode").onclick=()=>switchMode(true);
+for(const link of document.querySelectorAll("[data-mode]"))link.addEventListener("click",()=>{if(!active)switchMode(link.dataset.mode==="file");});
+function ready(){
+  $("start").disabled=!!active||!$("consent").checked||!$("media").files.length;
+  $("cancel").disabled=!active;
+  $("progress").hidden=!active;
+  for(const id of ["media","lang","device","consent","clear","linkMode"])$(id).disabled=!!active;
+}
+$("media").onchange=()=>{
+  $("consent").checked=false;
+  ready();
 };
+$("consent").onchange=ready;
+$("clear").onclick=async()=>{
+  try {
+    await caches.delete(cacheName);
+    $("cache").textContent="Model removed from this browser’s cache.";
+  }catch{$("cache").textContent="Cache unavailable. Clear site storage in your browser.";}
+};
+function report(message,value){
+  $("status").textContent=message;
+  if(value==null)$("progress").removeAttribute("value");
+  else $("progress").value=value;
+}
+function finish(run,message){
+  if(active!==run)return;
+  active=null;
+  run.worker?.terminate();
+  run.abort.abort();
+  ready();
+  report(message,message.startsWith("Finished")?1:0);
+  for(const item of document.querySelectorAll(".entry [data-pending]"))item.textContent="Stopped";
+}
+$("cancel").onclick=()=>finish(active,"Cancelled. Completed drafts are still available.");
+function inspect(file,signal){
+  return new Promise((resolve,reject)=>{
+    const media=document.createElement("video"),url=URL.createObjectURL(file);
+    const timer=setTimeout(()=>done("This file took too long to open."),15000);
+    const cancel=()=>done("Cancelled");
+    function done(problem){
+      clearTimeout(timer);
+      signal.removeEventListener("abort",cancel);
+      media.onloadedmetadata=media.ondurationchange=media.onerror=null;
+      media.removeAttribute("src");
+      URL.revokeObjectURL(url);
+      if(problem)reject(Error(problem));
+      else resolve();
+    }
+    function measure(){
+      // Recordings made in a browser have no length until the player has looked for the end.
+      if(media.duration===Infinity)media.currentTime=Number.MAX_SAFE_INTEGER;
+      else if(!(media.duration>0))done("This file has no playable audio.");
+      else done(media.duration>180?"This recording is longer than three minutes. Use a shorter one or the Windows app.":"");
+    }
+    media.preload="metadata";
+    media.onloadedmetadata=()=>{media.ondurationchange=measure;measure();};
+    media.onerror=()=>done("This browser cannot open the file. Try WAV or MP3.");
+    signal.addEventListener("abort",cancel,{once:true});
+    media.src=url;
+  });
+}
+async function decode(file,signal){
+  if(!file.size||file.size>25000000)throw Error("Choose a nonempty file up to 25 MB.");
+  await inspect(file,signal);
+  signal.throwIfAborted();
+  const context=new OfflineAudioContext(1,16000,16000);
+  const buffer=await context.decodeAudioData(await file.arrayBuffer());
+  if(buffer.duration>180)throw Error("Recording exceeds three minutes.");
+  const pcm=new Float32Array(buffer.length);
+  for(let n=0;n<buffer.numberOfChannels;n++){
+    const channel=buffer.getChannelData(n);
+    for(let i=0;i<pcm.length;i++)pcm[i]+=channel[i]/buffer.numberOfChannels;
+  }
+  return pcm;
+}
+function recognize(run,samples){
+  return new Promise((resolve,reject)=>{
+    const signal=run.abort.signal;
+    const worker=run.worker??=new Worker(new URL("./recognize.js",import.meta.url),{type:"module"});
+    // Every message from the worker is progress. Only a worker that has gone quiet is stopped.
+    let timer;
+    const wait=()=>{
+      clearTimeout(timer);
+      timer=setTimeout(()=>fail("Stopped after three minutes without progress. Close other tabs, try CPU mode or use the Windows app."),180000);
+    };
+    wait();
+    const cancel=()=>fail("Cancelled");
+    function clean(){clearTimeout(timer);signal.removeEventListener("abort",cancel);}
+    function fail(reason){
+      clean();
+      worker.terminate();
+      run.worker=null;
+      reject(Error(reason));
+    }
+    signal.addEventListener("abort",cancel,{once:true});
+    worker.onerror=e=>{e.preventDefault();fail("Runtime unavailable. Check memory and browser support, or try CPU mode.");};
+    worker.onmessage=({data})=>{
+      if(active!==run)return;
+      wait();
+      if(data.error)return fail(data.error);
+      if("saved" in data)$("cache").textContent=data.saved?"Model verified and cached.":"Storage unavailable. Model is in memory for this run.";
+      if(data.message)report(data.message,data.value);
+      if("text" in data){clean();resolve(data);}
+    };
+    worker.postMessage({samples,language:$("lang").value,device:$("device").value},[samples.buffer]);
+  });
+}
+const names=new Intl.DisplayNames("en",{type:"language"});
+function languageName(code){
+  try{return names.of(code);}catch{return code;}
+}
+const clock=seconds=>Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+function describe({from,to,kind,heard}){
+  const range=clock(from)+" to "+clock(to);
+  if(kind==="silence")return range+": no speech was recognized, so nothing was written.";
+  if(kind==="repeats")return range+": the model got stuck repeating words. Check this passage closely.";
+  return range+": this sounds like "+languageName(heard)+", not the language you chose.";
+}
+$("start").onclick=async()=>{
+  const files=[...$("media").files];
+  if(active||!$("consent").checked||!files.length)return;
+  if(files.length>4)return report("Select no more than four files.",0);
+  if(!window.isSecureContext||!window.Worker||!window.WebAssembly||!window.OfflineAudioContext||!crypto.subtle)
+    return report("This browser lacks secure worker or audio support. Try a current desktop browser.",0);
+  if(navigator.deviceMemory && navigator.deviceMemory<2)return report("This device may have insufficient memory. Use a desktop browser.",0);
+  const run=active={abort:new AbortController()};
+  ready();
+  outputs=[];
+  $("zip").disabled=true;
+  $("items").replaceChildren();
+  $("results").hidden=false;
+  const entries=files.map(file=>{
+    const box=document.createElement("div"),title=document.createElement("strong"),state=document.createElement("span");
+    box.className="entry";
+    title.textContent=file.name+" · ";
+    state.textContent="Queued";
+    state.dataset.pending="";
+    box.append(title,state);
+    $("items").append(box);
+    return {box,state};
+  });
+  for(const [index,file] of files.entries()){
+    const {box,state}=entries[index];
+    try{
+      state.textContent="Decoding…";
+      report("Opening file "+(index+1)+" of "+files.length,null);
+      const pcm=await decode(file,run.abort.signal);
+      if(active!==run)return;
+      state.textContent="Processing…";
+      const {text,device,notes,languages}=await recognize(run,pcm);
+      if(active!==run)return;
+      const remarks=notes.map(describe);
+      if(!text)throw Error("No speech recognized. Check the audio track.");
+      state.textContent=["Needs review",languages.map(languageName).join(", "),device==="webgpu"?"WebGPU":"CPU"].join(" · ");
+      for(const remark of remarks){
+        const line=document.createElement("small");
+        line.textContent=remark;
+        box.append(line);
+      }
+      const preview=document.createElement("p"),button=document.createElement("button");
+      preview.textContent=text;
+      const name="Transcript-"+String(index+1).padStart(2,"0")+".txt";
+      const source=file.name.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu," ");
+      const content=["Experimental browser draft (Whisper Base). Needs review.\nSource: "+source+"\nLanguage: "+
+        languages.map(languageName).join(", "),...(remarks.length?[remarks.join("\n")]:[]),text].join("\n\n").replace(/\n/g,"\r\n");
+      outputs.push([name,content]);
+      button.textContent="Download "+name;
+      button.onclick=()=>download(new Blob([content],{type:"text/plain"}),name);
+      box.append(preview,button);
+      $("zip").disabled=false;
+    }catch(e){
+      if(active!==run)return;
+      state.textContent=e instanceof DOMException?"Could not decode this audio. Try WAV or MP3.":e.message;
+    }
+    delete state.dataset.pending;
+  }
+  const failed=files.length-outputs.length;
+  finish(run,outputs.length?"Finished · "+outputs.length+(outputs.length===1?" draft":" drafts")+(failed?" · "+failed+" without text":""):
+    "No transcript was made. See the reason beside each file.");
+};
+$("zip").onclick=()=>download(archive(outputs),"TranscribAll-drafts.zip");
+ready();

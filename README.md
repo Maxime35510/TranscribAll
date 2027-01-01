@@ -8,14 +8,24 @@
 
 Turn a list of YouTube links into a ZIP of individual text transcripts on Windows. Start with captions and use local Faster-Whisper for authorized audio.
 
-**[Download for Windows](https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip)** · [SHA-256](https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip.sha256) · [Website](https://maxime35510.github.io/TranscribAll/) · [Try the simulated demo](https://maxime35510.github.io/TranscribAll/#demo) · [Changelog](CHANGELOG.md)
+**[Download for Windows](https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip)** · [SHA-256](https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip.sha256) · [Website](https://maxime35510.github.io/TranscribAll/) · [Browser tools](https://maxime35510.github.io/TranscribAll/#demo) · [Changelog](CHANGELOG.md)
 
 **Version 1.0.0, release candidate 2.** Installation and update on a clean Windows computer have not
 been validated yet; see [Known limitations](#known-limitations).
 
 ![Batch progress, review counts and ZIP export with synthetic workshop data](docs/images/batch.png)
 
-*Running application with simulated inputs. The displayed times do not measure transcription speed. The website demo uses fictional text and never connects to your computer’s local backend.*
+*Running application with simulated inputs. The displayed times do not measure transcription speed. The website runs independently of the local application.*
+
+## From links to transcripts
+
+| You have | Use | What happens |
+|---|---|---|
+| A short audio or video file of your own | [Website](https://maxime35510.github.io/TranscribAll/#demo), experimental | A draft is made in your browser. Nothing is uploaded |
+| A list of YouTube links | [Website](https://maxime35510.github.io/TranscribAll/#demo) | Links are checked and saved as a clean list. Nothing is transcribed |
+| YouTube videos to transcribe | The Windows app | Captions first, then local recognition if you authorize audio |
+
+The website cannot transcribe YouTube videos. In the app, choose the quality again after importing a list.
 
 ## Features
 
@@ -43,6 +53,7 @@ OpenAI or NVIDIA.
 | Python 3.11 or newer | backend | `winget install Python.Python.3.12` |
 | Node.js LTS | builds the interface; yt-dlp also needs it to read YouTube | `winget install OpenJS.NodeJS.LTS` |
 | FFmpeg | used by yt-dlp | `winget install Gyan.FFmpeg` |
+| Microsoft Visual C++ runtime (x64) | speech recognition libraries; many PCs already have it | [Microsoft download](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) |
 | NVIDIA GPU (optional) | faster audio transcription | current driver |
 
 No paid API, Docker, Redis or external database. Setup needs an internet connection.
