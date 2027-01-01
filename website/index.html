@@ -3,80 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="TranscribAll turns YouTube link lists into individual text transcripts on Windows. Try the simulated browser demo or download the open-source release candidate.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="Prepare a list of YouTube videos, transcribe locally on Windows and export text files. Try experimental browser transcription for your own short recordings.">
 <meta name="referrer" content="no-referrer">
-<title>TranscribAll — Local batch transcription for Windows</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>TranscribAll — YouTube transcripts in one ZIP</title>
+<link rel="canonical" href="https://maxime35510.github.io/TranscribAll/">
+<meta property="og:title" content="TranscribAll — Local transcription for Windows">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://maxime35510.github.io/TranscribAll/">
+<meta property="og:image" content="https://maxime35510.github.io/TranscribAll/social.png">
+<meta property="og:image:alt" content="TranscribAll. YouTube links in. Text transcripts out.">
+<meta property="og:description" content="Collect video links, review uncertain passages and save one text file per video.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="site.css">
-<script src="demo.js" defer></script>
+<script type="module" src="demo.js"></script>
 </head>
-<body id="top">
-<a class="skip" href="#main">Skip to content</a>
+<body>
+<a class="skip" href="#overview">Skip to content</a>
 <header><div class="wrap bar">
-<a class="brand" href="#top"><img src="logo.svg" width="34" height="34" alt="">TranscribAll</a>
-<nav aria-label="Main"><a href="#features">Features</a><a href="#demo">Demo</a><a href="#install">Install</a><a href="#docs">Docs</a><a href="#faq">FAQ</a></nav>
-<div class="links"><button id="theme" aria-label="Switch to light theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
-<a href="https://github.com/maxime35510/TranscribAll">GitHub ↗</a></div>
+<a class="brand" href="#overview"><img src="logo.svg" width="34" height="34" alt="">TranscribAll</a>
+<button id="menu" class="icon" aria-expanded="false" aria-controls="nav" aria-label="Navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<nav id="nav" aria-label="Main">
+<a href="#overview">Overview</a><a href="#features">Features</a><a href="#demo">Browser tools</a>
+<div class="resources"><button id="more" aria-controls="links" aria-expanded="false">Resources <span aria-hidden="true">⌄</span></button>
+<div id="links" hidden><a href="#docs">Documentation</a><a href="#install">Installation guide</a><a href="https://github.com/maxime35510/TranscribAll/blob/main/CHANGELOG.md">Changelog ↗</a><a href="#faq">FAQ</a><a href="https://github.com/maxime35510/TranscribAll/blob/main/CONTRIBUTING.md">Contributing ↗</a><a href="#about">About</a></div></div>
+<a href="https://github.com/maxime35510/TranscribAll">GitHub ↗</a>
+</nav>
+<div class="actions"><button id="theme" class="icon" aria-label="Switch to light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<a class="btn primary" href="#install">Download ↓</a></div>
 </div></header>
-<main id="main">
-<div class="hero">
-<svg aria-hidden="true" class="wave" viewBox="0 0 1600 360" preserveAspectRatio="none"><defs>
-<linearGradient id="ink" gradientUnits="userSpaceOnUse" x2="0" y2="360"><stop stop-color="#bc83ff"/><stop offset=".48" stop-color="#9281ff"/><stop offset="1" stop-color="#5647df"/></linearGradient>
-</defs><g id="signal" stroke="url(#ink)" stroke-width="3" stroke-linecap="round"></g></svg>
-<div class="wrap intro">
-<a class="version" href="https://github.com/maxime35510/TranscribAll/releases/tag/v1.0.0-rc.2"><span></span> v1.0.0-rc.2 &nbsp; / &nbsp; Release candidate ↗</a>
-<h1>Every video. Every word. <br><em>One ZIP file.</em></h1>
-<p>Turn a list of YouTube links into individual text transcripts.<br> Use captions first, then run Whisper locally on Windows.</p>
-<div class="actions"><a class="btn primary" href="https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download for Windows</a>
-<a class="btn" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>Try interactive demo</a></div>
-<small>Free &amp; open source &nbsp; · &nbsp; MIT license &nbsp; · &nbsp; No account required</small>
-</div></div>
-<figure class="wrap"><div class="frame"><img src="batch.png" alt="TranscribAll batch view with five completed transcripts and one flagged for review" width="1360" height="910"></div>
-<figcaption>Windows application · Synthetic workshop data · Timings are illustrative</figcaption></figure>
-<section class="wrap" id="features"><div class="kicker">Features</div><h2>From a link list to a text library.</h2>
-<div class="cols">
-<article><b>01 / Import</b><h3>Bring the whole list</h3><p>Drop in a TXT or CSV file, or paste links. See invalid lines and remove duplicates by video ID before you start.</p></article>
-<article><b>02 / Review</b><h3>Check uncertain passages</h3><p>Inspect warnings, compare versions and retry individual videos. Audio access always requires your permission.</p></article>
-<article><b>03 / Export</b><h3>Keep plain text files</h3><p>Save one TXT per usable transcript in a ZIP with a batch report. Choose a folder once and save future batches automatically.</p></article>
+<main>
+<section id="overview" tabindex="-1">
+<svg aria-hidden="true" class="wave" viewBox="0 0 1600 220" preserveAspectRatio="none"><defs><linearGradient id="ink" gradientUnits="userSpaceOnUse" x2="0" y2="220"><stop stop-color="#bc83ff"/><stop offset=".5" stop-color="#9281ff"/><stop offset="1" stop-color="#5647df"/></linearGradient></defs><path id="signal" stroke="url(#ink)" stroke-width="2" stroke-linecap="round"/></svg>
+<div class="wrap hero">
+<div><div class="kicker"><i></i> Open source &nbsp; / &nbsp; Windows</div>
+<h1>YouTube links in.<br>Text transcripts <em>out.</em></h1>
+<p>Turn a whole list into one ZIP. TranscribAll checks captions first, then uses Whisper on your computer when you authorize audio.</p>
+<div class="actions"><a class="btn primary" href="#install">Download for Windows ↓</a><a class="btn" href="#demo">Try in browser</a></div>
+<small>Free · MIT licensed · No account or subscription</small></div>
+<figure><a class="frame" href="batch.png" aria-label="Enlarge the Windows batch screenshot"><img src="batch.png" width="1360" height="910" alt="Astronomy workshop in TranscribAll with five completed transcripts and one requiring review"></a>
+<figcaption>Windows app · Example data <a href="batch.png">View full size ↗</a></figcaption></figure>
 </div></section>
-<section class="wrap" id="demo"><div class="kicker">Interactive demo · Simulated</div><h2>Try a batch in your browser.</h2>
-<p>No downloads from YouTube, no Whisper and no uploads. Every preview uses fictional sample text, even for your own links. Inputs stay in this tab.</p>
+<section class="wrap" id="ways"><div class="kicker">Three ways to use it</div><h2>Here, or on your PC.</h2>
+<div class="cols ways">
+<article><b>In this page</b><h3>Your own recordings</h3><p>Turn a short audio or video file into a draft transcript. It is processed in your browser and never uploaded.</p><a href="#demo" data-mode="file">Transcribe a file ↓</a></article>
+<article><b>In this page</b><h3>A list of YouTube links</h3><p>Check the links, remove duplicates and save a clean list. This step does not transcribe anything.</p><a href="#demo" data-mode="link">Prepare a list ↓</a></article>
+<article><b>In the Windows app</b><h3>YouTube transcripts</h3><p>Import the list to get captions, or local recognition when you authorize audio. This page cannot transcribe YouTube videos.</p><a href="#install">Get the app ↓</a></article>
+</div></section>
+<section class="wrap" id="features"><div class="kicker">The Windows app</div><h2>From a link list to a text library.</h2>
+<div class="cols">
+<article><b>01 / Collect</b><h3>Import a batch</h3><p>Paste links or drop in TXT and CSV files. Find invalid lines and remove repeated videos before processing.</p></article>
+<article><b>02 / Check</b><h3>Review uncertain text</h3><p>Open flagged passages, retry a video with different settings and compare versions. You choose which to keep.</p></article>
+<article><b>03 / Save</b><h3>Get one ZIP</h3><p>Keep one TXT per usable transcript with a batch report. Export when ready or save automatically to a folder.</p></article>
+</div></section>
+<section class="wrap" id="demo"><div class="kicker">Browser tools</div><h2>Use it without installing.</h2>
+<p>Transcribe a short file of your own, or prepare YouTube links for the Windows app. Your files, links and text stay on your device.</p>
+<noscript><p><strong>These tools need JavaScript.</strong> The Windows download below works without it.</p></noscript>
 <div class="console">
-<div class="controls"><div class="row"><strong>1. Add links</strong><button id="sample">Load sample TXT</button></div>
-<label for="urls">One YouTube link per line</label>
-<textarea id="urls" rows="6" spellcheck="false" autocomplete="off" maxlength="100000" placeholder="Paste links here or load the sample"></textarea>
-<label for="file">Import a TXT file (up to 100 KB)</label><input type="file" id="file" accept=".txt,text/plain">
-<p id="check" role="status"></p>
-<fieldset><legend>2. Choose quality</legend>
-<label><input type="radio" name="profile" value="Fast"> Fast</label>
-<label><input type="radio" name="profile" value="Balanced" checked> Balanced</label>
-<label><input type="radio" name="profile" value="High accuracy"> High accuracy</label>
-</fieldset>
-<button class="primary" id="start" disabled>Start simulation</button>
+<div class="tabs" role="group" aria-label="Choose input"><button id="linkMode" aria-pressed="true" aria-controls="linkPanel">Prepare YouTube links</button><button id="fileMode" aria-pressed="false" aria-controls="filePanel">Transcribe a file <small>Experimental</small></button></div>
+<div class="grid" id="linkPanel">
+<div><label for="urls">Paste one video link per line</label>
+<textarea id="urls" autocomplete="off" spellcheck="false" maxlength="100000" rows="6" placeholder="YouTube videos, Shorts or finished live streams"></textarea>
+<label for="file">Or import a TXT file · up to 100 KB</label><input type="file" id="file" accept=".txt,text/plain">
+<p id="check" role="status">No links added yet.</p></div>
+<div><h3>Continue on Windows</h3><p>This page checks the format and removes duplicates. Only the installed app can check availability, retrieve captions or process authorized YouTube audio.</p>
+<label for="quality">Preferred audio quality</label><select id="quality"><option value="fast">Fast</option><option selected value="balanced">Balanced</option><option value="high">High accuracy</option></select>
+<button id="saveLinks" class="primary" disabled>Save clean list (.txt)</button>
+<p id="handoff">Import the saved list in New batch and confirm the quality. Choose audio access only if authorized. <a href="#install">Get the app ↓</a></p></div></div>
+<div class="grid" id="filePanel" hidden>
+<div><h3>Your own audio or video</h3>
+<p>Experimental. In our tests on clearly read speech, about 1 word in 10 was wrong in English and 3 in 10 in French. Noise or conversation makes it worse. Check every result, or use the <a href="#install">Windows app</a> with a larger model.</p>
+<label for="media">Select up to four files · 25 MB and 3 minutes each</label>
+<input id="media" type="file" multiple accept="audio/*,video/*">
+<small>Try WAV or MP3. Video requires a browser-decodable audio track.</small>
+<div class="pair"><label>Speech language<select id="lang"><option value="auto">Detect automatically</option><option value="en">English</option><option value="fr">French</option></select></label><label>Processing<select id="device"><option value="cpu">CPU (recommended)</option><option value="webgpu">WebGPU</option></select></label></div>
+<label class="agree"><input id="consent" type="checkbox"> I have permission to transcribe these files.</label>
 </div>
-<div class="queue"><div class="row"><strong>Simulated queue</strong><span id="percent">0%</span></div>
-<progress id="overall" max="100" value="0" aria-label="Overall progress"></progress>
-<p id="summary" role="status">Load the sample or paste links to begin.</p>
-<div id="items"></div><div class="row"><button id="retry" disabled>Retry failed</button><button id="zip" disabled>Download demo ZIP</button></div>
-<small>Simulation only. Your profile changes the pace of the demo. No real speed or accuracy is measured.</small></div>
+<div><h3>Local processing</h3><p id="modelInfo">The first run downloads about 110 MB: a speech model from Hugging Face (80 MB) and its runtime from this site. The model is checked and kept in your browser for next time. Your audio and text are never sent.</p>
+<div class="actions"><button id="start" class="primary" disabled>Download model &amp; transcribe</button><button id="cancel" disabled>Cancel</button></div>
+<progress id="progress" max="1" value="0" aria-label="Current step" hidden></progress><p id="status" role="status">Choose files and confirm permission to begin.</p>
+<button id="clear">Clear cached model</button><small id="cache" role="status"></small></div>
+<div id="results" hidden><div class="row"><h3>Draft transcripts</h3><button id="zip" disabled>Download ZIP</button></div><div id="items"></div></div>
+</div></div></section>
+<section class="wrap" id="install"><div class="kicker">Installation guide</div><h2>Get TranscribAll for Windows.</h2>
+<div class="split"><div class="package"><h3>Windows ZIP · v1.0.0-rc.2</h3>
+<p>518,902 bytes · Unsigned release candidate. This package requires setup. Clean Windows installation and update remain unverified.</p>
+<a class="btn primary" href="https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip">Download ZIP ↓</a> <a href="https://github.com/maxime35510/TranscribAll/releases">All releases ↗</a>
+<details><summary>Verify the SHA-256 checksum</summary><p>Use PowerShell in the download folder before extracting.</p><code>Get-FileHash .\TranscribAll-1.0.0-rc.2.zip -Algorithm SHA256</code><p>Compare with the <a href="https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip.sha256">checksum file</a> and the value below. Stop if they differ or Windows blocks the download.</p><code>a9e1279547c7b9ff963602c1bb1a9b4ea8bd6934c5475af9cc7bb36bb2590979</code></details>
 </div>
-<dialog id="preview" aria-labelledby="title"><div class="row"><strong>Simulated transcript</strong><button id="close">Close</button></div><h3 id="title"></h3><p id="transcript"></p></dialog>
+<div><h3>Before you start</h3><p>Target Windows 10 or 11 with Python 3.11+, Node.js LTS, FFmpeg and the <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist">Microsoft Visual C++ runtime (x64)</a>, which local recognition needs. Setup needs internet access and does not check for the runtime. A CPU is sufficient. Compatible NVIDIA GPUs can use optional CUDA libraries.</p>
+<ol><li>Download and extract the ZIP into a writable folder.</li><li>Open the folder and run <code>setup.bat</code> once.</li><li>Run <code>start.bat</code>. Keep its window open while you use the local browser interface.</li></ol>
+<a href="https://github.com/maxime35510/TranscribAll#install-start-update">Detailed setup instructions ↗</a></div></div></section>
+<section class="wrap" id="docs"><div class="split"><div><div class="kicker">Documentation</div><h2>Your first batch.</h2>
+<p>Choose New batch, add your list and select a quality profile. Start with captions. For authorized audio, confirm a model download if needed.</p>
+<p>Fast uses base (~145 MB), Balanced uses small (~485 MB) and High accuracy uses large-v3 (~3.1 GB) by default. Leave room for temporary audio and exports.</p>
+<div class="actions"><a href="https://github.com/maxime35510/TranscribAll#readme">User guide ↗</a><a href="https://github.com/maxime35510/TranscribAll/blob/main/docs/RECOVERY.md">Data recovery ↗</a></div></div>
+<a class="frame" href="settings.png"><img loading="lazy" src="settings.png" width="1360" height="910" alt="Open full-size settings screenshot with quality, language and export controls"></a></div></section>
+<section class="wrap" id="faq"><div class="kicker">FAQ</div><h2>Good to know.</h2>
+<details><summary>Why can’t I transcribe YouTube on this page?</summary><p>Playing a video in an embed doesn’t grant access to its audio or caption files. The website prepares your list locally. Use the Windows app for permitted content. It does not bypass sign-in or access controls.</p></details>
+<details><summary>What leaves my computer?</summary><p>The link tool does no network lookups. Browser recognition downloads its runtime and model when you press the button. Hosting providers see those requests. The installed app contacts YouTube for metadata, thumbnails, captions and authorized audio. Recognition runs locally. No analytics or accounts.</p><a href="#privacy">Security and privacy</a></details>
+<details><summary>What if setup or transcription fails?</summary><p>Check Python, Node, FFmpeg and the Visual C++ runtime, then read the launcher messages and Diagnostics. If YouTube changes, run <code>update.bat</code>. Respect rate limits. If a file fails in the browser, try WAV or MP3, CPU mode or a current version of Edge, Chrome or Firefox. Never disable Windows protections.</p></details>
+<details><summary>Can I trust every word?</summary><p>No. Review important passages against the recording. Browser drafts mark silent or repetitive passages but cannot notice missing words. The Windows app adds review warnings, which cannot detect every error.</p></details>
+<details><summary>How do I uninstall the ZIP version?</summary><p>Stop the backend and back up your data and exports. Remove the extracted app folder only after saving anything you need. The shared model cache, separately installed prerequisites and external exports remain.</p></details>
 </section>
-<section class="wrap" id="install"><div class="kicker">Installation &amp; downloads</div><h2>Run the real app on Windows.</h2>
-<div class="split"><div><p>Windows 10 or 11, Python 3.11+, Node.js LTS and FFmpeg. Setup needs internet access. A CPU is enough. Compatible NVIDIA GPUs can use optional CUDA libraries.</p>
-<p>Release candidate 2. Clean Windows setup and update remain unverified.</p>
-<a class="btn primary" href="https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip">Download v1.0.0-rc.2 ZIP ↓</a> <a href="https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip.sha256">SHA-256</a></div>
-<ol><li>Download the Windows release ZIP.</li><li>Extract it into a writable folder of your choice.</li><li>Run <code>setup.bat</code> and follow the prompts.</li><li>Run <code>start.bat</code>. Keep its window open.</li><li>Choose New batch in the local browser interface. Import your list, choose quality and start.</li></ol></div></section>
-<section class="wrap" id="docs"><div class="kicker">Documentation</div><div class="split"><div><h2>Choose how you work.</h2>
-<p>Start with captions. For authorized audio, select Fast, Balanced or High accuracy. Confirm any model download before it starts.</p>
-<a href="https://github.com/maxime35510/TranscribAll#readme">Read the full guide ↗</a><br><a href="https://github.com/maxime35510/TranscribAll/blob/main/docs/RECOVERY.md">Back up and restore data ↗</a><br><a href="https://github.com/maxime35510/TranscribAll/blob/main/docs/ARCHITECTURE.md">Explore the architecture ↗</a></div>
-<a href="settings.png"><img loading="lazy" src="settings.png" width="1360" height="910" alt="Open the full light-theme Settings screenshot with sample defaults"></a></div></section>
-<section class="wrap" id="faq"><div class="kicker">FAQ</div><h2>Common questions</h2>
-<details><summary>Does this website transcribe videos?</summary><p>Only the installed Windows app does real work. The demo creates sample files in your browser and has no connection to your local app.</p></details>
-<details><summary>What leaves my computer?</summary><p>The installed app contacts YouTube for metadata, thumbnails, captions and authorized audio. Setup and model downloads contact package and model hosts. Transcription runs locally. There is no app analytics service.</p></details>
-<details><summary>Can I rely on every word?</summary><p>Captions and speech recognition can miss or mishear words. Even completed results can have gaps. Check important passages against the recording.</p></details>
-<details><summary>What if I don’t have a GPU?</summary><p>Use CPU processing. Automatic placement checks GPU memory and can fall back to the CPU. Larger models need more resources.</p></details>
-<details><summary>Can I use restricted videos?</summary><p>The app does not sign in or bypass access controls. Use audio only when you have permission and comply with the platform’s terms.</p></details>
-</section></main>
-<footer class="wrap"><a class="brand" href="#top"><img src="logo.svg" width="28" height="28" alt="">TranscribAll</a><a href="https://github.com/maxime35510/TranscribAll/blob/main/LICENSE">MIT license</a><a href="https://github.com/maxime35510/TranscribAll/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/maxime35510/TranscribAll/issues">Issues</a><a href="https://github.com/maxime35510/TranscribAll">GitHub ↗</a></footer>
+<section class="wrap" id="about"><div class="kicker">About</div><div class="split"><div><h2>Built for batches.</h2><p>TranscribAll began with a simple goal. Keep a collection of video transcripts together as ordinary text files. Captions come first. Local speech recognition can fill in when they are unavailable and audio access is authorized.</p><p>Developed by <a href="https://github.com/maxime35510">maxime35510</a>. Inspect the code, suggest improvements or <a href="https://github.com/maxime35510/TranscribAll/blob/main/CONTRIBUTING.md">contribute a change</a>.</p></div>
+<div id="privacy"><h3>Security and privacy</h3><p>The Windows server listens on 127.0.0.1. Other users and processes on the same device may reach it. Use a trusted computer. Protect the data folder, logs and exported files. Close the server when finished.</p><p>The web tools never call your local server. Clear cached weights with the browser tool and reload to discard drafts. Keep your downloads private.</p><a href="https://github.com/maxime35510/TranscribAll/blob/main/SECURITY.md">Security policy ↗</a></div></div>
+<h3>Technology credits</h3><p>Independent project. No affiliation or endorsement is implied.</p><div class="credits"><a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>
+<a href="https://github.com/openai/whisper">OpenAI Whisper</a>
+<a href="https://github.com/SYSTRAN/faster-whisper">Faster-Whisper</a>
+<a href="https://github.com/OpenNMT/CTranslate2">CTranslate2</a>
+<a href="https://ffmpeg.org/">FFmpeg</a>
+<a href="https://www.python.org/">Python</a>
+<a href="https://fastapi.tiangolo.com/">FastAPI</a>
+<a href="https://react.dev/">React</a>
+<a href="https://sqlite.org/">SQLite</a>
+<a href="https://huggingface.co/docs/transformers.js/">Transformers.js</a>
+<a href="https://onnxruntime.ai/">ONNX Runtime</a></div>
+<p><small>Browser licenses · <a href="runtime/transformers-license.txt">Transformers.js</a> · <a href="runtime/onnx-LICENSE.txt">ONNX Runtime</a> · <a href="runtime/onnx-ThirdPartyNotices.txt">Notices</a> · <a href="https://huggingface.co/Xenova/whisper-base">Whisper Base model (Apache-2.0)</a></small></p></section>
+</main>
+<footer><div class="wrap footer"><div><a class="brand" href="#overview"><img src="logo.svg" width="32" height="32" alt="">TranscribAll</a><p>Developed by <a href="https://github.com/maxime35510">maxime35510</a><br>© 2027 maxime35510 · MIT License</p></div>
+<div><b>Product</b><a href="#features">Features</a><a href="#demo">Browser tools</a><a href="#install">Download</a><a href="#docs">Documentation</a></div>
+<div><b>Community</b><a href="https://github.com/maxime35510/TranscribAll">GitHub</a><a href="https://github.com/maxime35510/TranscribAll/issues">Issues</a><a href="https://github.com/maxime35510/TranscribAll/releases">Releases</a><a href="https://github.com/maxime35510/TranscribAll/blob/main/CONTRIBUTING.md">Contributing</a></div>
+<div><b>Project</b><a href="#about">About</a><a href="https://github.com/maxime35510/TranscribAll/blob/main/LICENSE">License</a><a href="#privacy">Security</a><a href="https://github.com/maxime35510/TranscribAll/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></div></div></footer>
 </body></html>

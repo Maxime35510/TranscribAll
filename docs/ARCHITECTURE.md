@@ -201,3 +201,24 @@ WebSocket, live pages are polled every 5 seconds.
 - **Restart safety.** On start-up every in-flight item returns to `pending`; completed work is
   untouched and running batches resume.
 - **Rate limits** trigger a global cool-down; a bot check or repeated limits pause all batches.
+
+## Website and browser processing
+
+The static site validates links locally and saves a TXT. A quality comment selects a preset. It cannot authorize audio. Import and authorization happen in the Windows app. There is no public-to-local API or change to origin checks.
+
+An [embedded player](https://developers.google.com/youtube/iframe_api_reference) provides playback controls without raw audio access. [Caption download](https://developers.google.com/youtube/v3/docs/captions/download) requires editing permissions. Browser reads require [CORS permission](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS). Respect [YouTube policies](https://developers.google.com/youtube/terms/developer-policies). Access may fail even for authorized users.
+
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) hosts static assets (1 GB published site, soft 100 GB monthly bandwidth limit). A [free Cloudflare Worker](https://developers.cloudflare.com/workers/platform/limits/) has a 10 ms CPU budget per request and introduces remote processing. Neither provides a suitable free private YouTube transcription server.
+
+For local files a worker uses [Transformers.js](https://huggingface.co/docs/transformers.js/en/index) and ONNX Runtime Web with WebGPU or WebAssembly. The browser must decode the file. Recordings are cut in a quiet moment every 18 to 28 seconds. For each part the model's scores for its first token give the language and the chance that nobody is speaking: Transformers.js would otherwise assume English, and Whisper writes sentences for noise. Parts above 50% for "no speech" are left out and named. Text that repeats itself is redone with a repetition limit and marked. Missing words cannot be noticed. Review drafts carefully.
+
+Word error rate measured on 2 January 2027 in Edge 160 on a Core i7-1065G7, CPU mode, language detected automatically:
+
+| Recordings | English | French |
+|---|---|---|
+| 25 short clips of read speech (FLEURS) | 9% | 29% |
+| The same clips with added noise (10 dB) | 14% | 47% |
+| 5 files of almost 3 minutes, joined from read clips | 11% | 30% |
+| 2 meeting extracts (AMI) | 35%, mostly missing words | not measured |
+
+The language was right in all 112 files. Single files went far above the average, up to 119%. WebGPU gave similar text and was slower on the one GPU tried (Intel Iris Plus), so CPU is the default.

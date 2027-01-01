@@ -380,3 +380,7 @@ Installed only if you answer yes during setup. Their use is subject to NVIDIA's 
 | Whisper models, converted by Systran for faster-whisper | MIT (check the model card) | from Hugging Face, after you confirm |
 
 Development only, not needed to run the application: pytest, pytest-asyncio, httpx (and what they require), TypeScript, Vite and the type packages.
+
+## Browser tools on the website
+
+The site distributes Hugging Face Transformers.js 4.4.0 (Apache-2.0, including tokenizer and template support) and Microsoft ONNX Runtime Web 1.31.1 (MIT). See runtime/transformers-license.txt, runtime/onnx-LICENSE.txt and runtime/onnx-ThirdPartyNotices.txt on the site. The browser fetches [Xenova Whisper Base](https://huggingface.co/Xenova/whisper-base/tree/64da57285918e20ea79ea5c88eed7197933abaa8) (Apache-2.0), derived from [OpenAI Whisper](https://github.com/openai/whisper/blob/main/LICENSE), separately upon confirmation.
