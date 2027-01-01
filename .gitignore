@@ -1,0 +1,54 @@
+# Environments, builds and caches
+.venv/
+venv/
+node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Private data: databases, backups, logs, secrets
+data/
+restored-v*/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.bak
+*.log
+.env
+.env.*
+cookies*.txt
+
+# Media, model weights, exports and downloaded speech
+*.mp3
+*.mp4
+*.m4a
+*.mkv
+*.webm
+*.opus
+*.ogg
+*.wav
+*.flac
+*.part
+*.ytdl
+*.bin
+*.pt
+*.onnx
+*.safetensors
+*.zip
+models/
+fixtures/
+benchmarks/work/
+
+# Release output and local tool settings
+/release/
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+/_site/
+/output/
+.playwright-cli/
