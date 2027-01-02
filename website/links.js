@@ -32,3 +32,26 @@ export function checkLinks(text) {
   });
   return {ids:[...unique], duplicates, invalid};
 }
+
+// Keep only URL cells from delimited files. Titles, even multiline quoted ones, are not batch inputs.
+export function linksFromCsv(text) {
+  const urls = []
+  let field = "", quoted = false
+  const finish = () => {
+    const value = field.trim()
+    if (looksLikeUrl(value) || /^(music\.|m\.)?youtube(-nocookie)?\.com\//i.test(value)) urls.push(value.replace(/[\r\n]/g," "))
+    field = ""
+  }
+  for (let i=0; i<text.length; i++) {
+    const c=text[i]
+    if (c==='"') {
+      if (quoted && text[i+1]==='"') {field+='"';i++}
+      else quoted=!quoted
+    } else if (!quoted && /[,;\t\r\n]/.test(c)) finish()
+    else field+=c
+  }
+  if (quoted) throw Error("Unclosed CSV quote. Check your file and try again.")
+  finish()
+  if(!urls.length)throw Error("No URL cells found in the CSV.")
+  return urls.join("\n")
+}

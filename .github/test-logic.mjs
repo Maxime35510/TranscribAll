@@ -1,6 +1,6 @@
 // Website logic without a browser: node .github/test-logic.mjs
 import assert from "node:assert/strict";
-import {checkLinks, videoId} from "../website/links.js";
+import {checkLinks, videoId, linksFromCsv} from "../website/links.js";
 import {RATE, split, level, repeats} from "../website/speech.js";
 
 // The Windows app accepts every one of these (backend/transcriball/urls.py).
@@ -32,4 +32,10 @@ assert(repeats("Bien " + "très ".repeat(60)));
 assert(repeats("I'm going to start with the sample. ".repeat(5)));
 for (const text of ["", "very very very good", "No, no, no. I said no.", "the cat and the dog and the bird and the fish", "Row, row, row your boat, gently down the stream"])
   assert(!repeats(text), text);
+
+
+assert.deepEqual(checkLinks(linksFromCsv('title,url\n"Interview, part 1","https://youtu.be/abcdefghijk?t=10"\nother;https://youtube.com/shorts/abcdefghijk\n"two\nlines",https://evil.test/abc')),
+ {ids:[id],duplicates:1,invalid:[3]})
+assert.throws(()=>linksFromCsv('title,"broken'))
+assert.throws(()=>linksFromCsv('title,author'))
 console.log("Website logic passed.");
