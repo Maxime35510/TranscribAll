@@ -59,6 +59,7 @@ async function prepare() {
   }
   const wasm = new URL("./runtime/ort-wasm-simd-threaded.asyncify.wasm", location.href).href;
   env.backends.onnx.wasm.wasmBinary = (await download(wasm, runtimeSize, {credentials:"omit"})).buffer;
+  status("Model and runtime ready", 1);
   prepared = true;
   postMessage({saved});
 }
@@ -106,7 +107,7 @@ async function recognize({samples, language}) {
     const range = {from:Math.floor(start / RATE), to:Math.ceil(end / RATE)};
     const part = level(samples.subarray(start, end));
     const heard = part && await listen(part);
-    if (!heard || heard.silence > 0.5) { notes.push({...range, kind:"silence"}); continue; }
+    if (!heard || heard.silence > 0.5) { notes.push({...range, kind:"silence"}); status(label, end / samples.length); continue; }
     const spoken = language !== "auto" ? language : heard.sure > 0.5 || !previous ? heard.language : previous;
     previous = spoken;
     if (language !== "auto" && heard.language !== language && heard.sure > 0.8) notes.push({...range, kind:"language", heard:heard.language});
@@ -142,7 +143,7 @@ self.onmessage = async ({data}) => {
   } catch (e) {
     const error = e.message === "integrity" ? "Model integrity check failed. Clear the cache and try again." :
       !prepared ? "Could not download the model. Check your connection and try again." :
-      "Recognition failed. Close other tabs, try a shorter recording or use the Windows app.";
+      "Recognition failed. Close other tabs, try a shorter recording or try CPU mode.";
     postMessage({error});
   }
 };

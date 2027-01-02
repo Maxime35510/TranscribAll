@@ -2,13 +2,15 @@
 
 # TranscribAll
 
+Made by Lou-Ming. [GitHub](https://github.com/maxime35510) · [LinkedIn](https://www.linkedin.com/in/lou-ming-dastot/)
+
 [![Release candidate](https://img.shields.io/badge/Windows-v1.0.0--rc.2-6355d8)](https://github.com/maxime35510/TranscribAll/releases/tag/v1.0.0-rc.2)
 [![MIT license](https://img.shields.io/badge/license-MIT-217854)](LICENSE)
 [![Verify and publish](https://github.com/maxime35510/TranscribAll/actions/workflows/verify.yml/badge.svg)](https://github.com/maxime35510/TranscribAll/actions/workflows/verify.yml)
 
 Turn a list of YouTube links into a ZIP of individual text transcripts on Windows. Start with captions and use local Faster-Whisper for authorized audio.
 
-**[Download for Windows](https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip)** · [SHA-256](https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip.sha256) · [Website](https://maxime35510.github.io/TranscribAll/) · [Browser tools](https://maxime35510.github.io/TranscribAll/#demo) · [Changelog](CHANGELOG.md)
+**[Download for Windows](https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip)** · [SHA-256](https://github.com/maxime35510/TranscribAll/releases/download/v1.0.0-rc.2/TranscribAll-1.0.0-rc.2.zip.sha256) · [Website](https://maxime35510.github.io/TranscribAll/) · [Workspace](https://maxime35510.github.io/TranscribAll/#workspace) · [Changelog](CHANGELOG.md)
 
 **Version 1.0.0, release candidate 2.** Installation and update on a clean Windows computer have not
 been validated yet; see [Known limitations](#known-limitations).
@@ -21,11 +23,13 @@ been validated yet; see [Known limitations](#known-limitations).
 
 | You have | Use | What happens |
 |---|---|---|
-| A short audio or video file of your own | [Website](https://maxime35510.github.io/TranscribAll/#demo), experimental | A draft is made in your browser. Nothing is uploaded |
-| A list of YouTube links | [Website](https://maxime35510.github.io/TranscribAll/#demo) | Links are checked and saved as a clean list. Nothing is transcribed |
+| A short audio or video file of your own | [Website](https://maxime35510.github.io/TranscribAll/#media), experimental | A draft is made in your browser. Nothing is uploaded |
+| A list of YouTube links | [Website](https://maxime35510.github.io/TranscribAll/#youtube) | Check TXT, CSV or pasted links. Copy unique links for Windows or save an import file |
 | YouTube videos to transcribe | The Windows app | Captions first, then local recognition if you authorize audio |
 
-The website cannot transcribe YouTube videos. In the app, choose the quality again after importing a list.
+**YouTube transcription requires Windows.** Run `start.bat`, open **New batch**, paste the copied links or import the links-only TXT, then choose the quality and **Start transcribing**. The site cannot launch rc.2 or apply a quality preference. Audio access requires separate authorization.
+
+**Browser files** stay on your device. Approve the first download of Whisper Base and its runtime (about 110 MB), then check and edit drafts before copying or exporting TXT or ZIP. Use up to four files, each up to 25 MB and three minutes. Reloading discards drafts. See [website architecture and tests](docs/WEB.md) and the [privacy policy](https://maxime35510.github.io/TranscribAll/#privacy).
 
 ## Features
 

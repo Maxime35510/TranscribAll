@@ -6,7 +6,7 @@ from pathlib import Path
 import tarfile
 from urllib.request import urlopen
 
-OUT = Path("_site/runtime")
+OUT = Path("output/runtime")
 OUT.mkdir(parents=True, exist_ok=True)
 CACHE = Path("release/browser-build")
 CACHE.mkdir(parents=True, exist_ok=True)

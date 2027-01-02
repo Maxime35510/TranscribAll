@@ -45,9 +45,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --prefix website
       - run: python .github/browser-runtime.py
-      - run: node .github/build-site.mjs
+      - run: npm run build --prefix website
       - run: node .github/test-logic.mjs
+      - run: node .github/test-site.cjs
+        env:
+          BROWSER: chrome
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
